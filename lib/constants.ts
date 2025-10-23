@@ -78,4 +78,5 @@ export const ERC20_ABI = [
   "function approve(address spender, uint value) returns (bool)",
   "function allowance(address owner, address spender) view returns (uint)",
   "function transfer(address to, uint value) returns (bool)",
+  "function totalSupply() view returns (uint256)",
 ]
