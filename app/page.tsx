@@ -6,7 +6,7 @@ import { LiquidityInterface } from "@/components/liquidity-interface"
 import { PriceChart } from "@/components/price-chart"
 import { PairDiscovery } from "@/components/pair-discovery"
 import { useWeb3 } from "@/lib/web3-provider"
-import { COMMON_TOKENS } from "@/lib/constants"
+import { COMMON_TOKENS, CONTRACTS } from "@/lib/constants"
 import { useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -24,8 +24,24 @@ export default function Home() {
 
   const handleTokenChange = (tokenIn: Token | null, tokenOut: Token | null) => {
     if (tokenIn && tokenOut) {
-      setSelectedTokenA(tokenIn.address)
-      setSelectedTokenB(tokenOut.address)
+      // Normalize token order: non-WBNB token as tokenA, WBNB as tokenB
+      const wbnbAddress = CONTRACTS.WBNB.toLowerCase()
+      const tokenInAddress = tokenIn.address.toLowerCase()
+      const tokenOutAddress = tokenOut.address.toLowerCase()
+
+      if (tokenOutAddress === wbnbAddress) {
+        // tokenOut is WBNB, so tokenIn/WBNB
+        setSelectedTokenA(tokenIn.address)
+        setSelectedTokenB(tokenOut.address)
+      } else if (tokenInAddress === wbnbAddress) {
+        // tokenIn is WBNB, so tokenOut/WBNB
+        setSelectedTokenA(tokenOut.address)
+        setSelectedTokenB(tokenIn.address)
+      } else {
+        // Neither is WBNB, keep original order
+        setSelectedTokenA(tokenIn.address)
+        setSelectedTokenB(tokenOut.address)
+      }
     }
   }
 
