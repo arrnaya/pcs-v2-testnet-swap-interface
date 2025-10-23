@@ -1,10 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { useWeb3 } from "@/lib/web3-provider"
-import { Contract, formatUnits } from "ethers"
-import { CONTRACTS, FACTORY_ABI, PAIR_ABI } from "@/lib/constants"
 import { Loader2, Droplets } from "lucide-react"
 
 interface Token {
@@ -14,83 +10,23 @@ interface Token {
   decimals: number
 }
 
+interface PoolData {
+  pairAddress: string
+  reserve0: string
+  reserve1: string
+  totalSupply: string
+  userBalance: string
+  userShare: string
+}
+
 interface PoolInfoProps {
   tokenA: Token | null
   tokenB: Token | null
+  poolData: PoolData | null
+  loading: boolean
 }
 
-export function LiquidityPoolInfo({ tokenA, tokenB }: PoolInfoProps) {
-  const { provider, account } = useWeb3()
-  const [loading, setLoading] = useState(false)
-  const [poolData, setPoolData] = useState<{
-    pairAddress: string | null
-    reserve0: string
-    reserve1: string
-    totalSupply: string
-    userBalance: string
-    userShare: string
-  } | null>(null)
-
-  useEffect(() => {
-    if (!provider || !tokenA || !tokenB) {
-      setPoolData(null)
-      return
-    }
-
-    const fetchPoolData = async () => {
-      try {
-        setLoading(true)
-        const factoryContract = new Contract(CONTRACTS.FACTORY, FACTORY_ABI, provider)
-        const pairAddress = await factoryContract.getPair(tokenA.address, tokenB.address)
-
-        if (pairAddress === "0x0000000000000000000000000000000000000000") {
-          setPoolData(null)
-          return
-        }
-
-        const pairContract = new Contract(pairAddress, PAIR_ABI, provider)
-        const [reserves, totalSupply, token0Address] = await Promise.all([
-          pairContract.getReserves(),
-          pairContract.totalSupply(),
-          pairContract.token0(),
-        ])
-
-        const isToken0 = tokenA.address.toLowerCase() === token0Address.toLowerCase()
-        const reserve0 = formatUnits(isToken0 ? reserves[0] : reserves[1], tokenA.decimals)
-        const reserve1 = formatUnits(isToken0 ? reserves[1] : reserves[0], tokenB.decimals)
-
-        let userBalance = "0"
-        let userShare = "0"
-
-        if (account) {
-          const balance = await pairContract.balanceOf(account)
-          userBalance = formatUnits(balance, 18)
-          const totalSupplyNum = Number.parseFloat(formatUnits(totalSupply, 18))
-          const userBalanceNum = Number.parseFloat(userBalance)
-          if (totalSupplyNum > 0) {
-            userShare = ((userBalanceNum / totalSupplyNum) * 100).toFixed(4)
-          }
-        }
-
-        setPoolData({
-          pairAddress,
-          reserve0,
-          reserve1,
-          totalSupply: formatUnits(totalSupply, 18),
-          userBalance,
-          userShare,
-        })
-      } catch (error) {
-        console.error("Failed to fetch pool data:", error)
-        setPoolData(null)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchPoolData()
-  }, [provider, tokenA, tokenB, account])
-
+export function LiquidityPoolInfo({ tokenA, tokenB, poolData, loading }: PoolInfoProps) {
   if (!tokenA || !tokenB) {
     return null
   }
@@ -138,7 +74,7 @@ export function LiquidityPoolInfo({ tokenA, tokenB }: PoolInfoProps) {
           </div>
         </div>
 
-        {account && Number.parseFloat(poolData.userBalance) > 0 && (
+        {Number.parseFloat(poolData.userBalance) > 0 && (
           <>
             <div className="border-t pt-3 space-y-2">
               <div className="flex items-center justify-between">
