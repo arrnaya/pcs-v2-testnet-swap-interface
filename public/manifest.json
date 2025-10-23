@@ -1,0 +1,16 @@
+{
+  "name": "PancakeSwap DEX",
+  "short_name": "PancakeSwap",
+  "description": "Trade and swap tokens on Binance Smart Chain Testnet",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0e27",
+  "theme_color": "#1e40af",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
